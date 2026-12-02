@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Placement Week Scheduler | Mirai Labs</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="topbar">
+    <div>
+        <h1>Placement Week Scheduler</h1>
+        <p>Mirai Labs — Coordinator Dashboard</p>
+    </div>
+
+    <div class="header-right">
+        <span class="live-dot"></span>
+        <span>LIVE</span>
+        <span id="currentTime"></span>
+    </div>
+</header>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="logo">M</div>
+            <div>
+                <strong>Mirai Labs</strong>
+                <small>Placement Control</small>
+            </div>
+        </div>
+
+        <nav>
+            <button class="nav-btn active" onclick="showSection('dashboard')">
+                📊 Dashboard
+            </button>
+
+            <button class="nav-btn" onclick="showSection('schedule')">
+                📅 Schedule
+            </button>
+
+            <button class="nav-btn" onclick="showSection('companies')">
+                🏢 Companies
+            </button>
+
+            <button class="nav-btn" onclick="showSection('students')">
+                👨‍🎓 Students
+            </button>
+
+            <button class="nav-btn" onclick="showSection('rooms')">
+                🚪 Rooms
+            </button>
+
+            <button class="nav-btn" onclick="showSection('replan')">
+                ⚡ Replan
+            </button>
+        </nav>
+
+        <div class="system-status">
+            <div class="status-title">SYSTEM STATUS</div>
+
+            <div class="status-row">
+                <span>Scheduler</span>
+                <span class="online">● Online</span>
+            </div>
+
+            <div class="status-row">
+                <span>Rooms</span>
+                <span id="roomStatus">20 / 20</span>
+            </div>
+
+            <div class="status-row">
+                <span>Panels</span>
+                <span id="panelStatus">--</span>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN -->
+    <main class="main">
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="section active">
+
+            <div class="page-heading">
+                <div>
+                    <h2>Good morning, Coordinator</h2>
+                    <p>Placement Week • Day <span id="dayNumber">1</span> of 4</p>
+                </div>
+
+                <div class="day-selector">
+                    <button class="day active" onclick="changeDay(1)">DAY 1</button>
+                    <button class="day" onclick="changeDay(2)">DAY 2</button>
+                    <button class="day" onclick="changeDay(3)">DAY 3</button>
+                    <button class="day" onclick="changeDay(4)">DAY 4</button>
+                </div>
+            </div>
+
+
+            <!-- STATS -->
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div>
+                        <span>Eligible Students</span>
+                        <strong>800</strong>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">🏢</div>
+                    <div>
+                        <span>Companies</span>
+                        <strong>35</strong>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">📋</div>
+                    <div>
+                        <span>Scheduled Interviews</span>
+                        <strong id="scheduledCount">0</strong>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">⚠️</div>
+                    <div>
+                        <span>Active Conflicts</span>
+                        <strong id="conflictCount">0</strong>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- PROGRESS -->
+            <div class="content-grid">
+
+                <div class="panel-card">
+
+                    <div class="card-header">
+                        <div>
+                            <h3>Placement Progress</h3>
+                            <p>Today's interview scheduling status</p>
+                        </div>
+
+                        <span class="percentage" id="progressPercent">0%</span>
+                    </div>
+
+                    <div class="progress-bar">
+                        <div id="progressFill"></div>
+                    </div>
+
+                    <div class="progress-info">
+                        <span id="progressText">Generating schedule...</span>
+                        <span>Target: 100%</span>
+                    </div>
+
+                </div>
+
+
+                <div class="panel-card">
+
+                    <div class="card-header">
+                        <div>
+                            <h3>Priority Recruiters</h3>
+                            <p>Companies active today</p>
+                        </div>
+                    </div>
+
+                    <div id="priorityCompanies"></div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ALERTS -->
+            <div class="panel-card">
+
+                <div class="card-header">
+                    <div>
+                        <h3>⚠️ Live Alerts</h3>
+                        <p>Issues requiring coordinator attention</p>
+                    </div>
+
+                    <span class="badge danger" id="alertBadge">0</span>
+                </div>
+
+                <div id="alerts"></div>
+
+            </div>
+
+
+            <!-- METRICS -->
+            <div class="panel-card">
+
+                <div class="card-header">
+                    <div>
+                        <h3>Schedule Quality</h3>
+                        <p>Key metrics for today's schedule</p>
+                    </div>
+                </div>
+
+                <div class="metrics-grid">
+
+                    <div class="metric">
+                        <span>Interviews Scheduled</span>
+                        <strong id="metricScheduled">0%</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Student Clash Rate</span>
+                        <strong id="metricClash">0%</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Room Utilisation</span>
+                        <strong id="metricRoom">0%</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Avg. Waiting Time</span>
+                        <strong id="metricWaiting">0 min</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Replan Churn</span>
+                        <strong id="metricChurn">0%</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- SCHEDULE -->
+        <section id="schedule" class="section">
+
+            <div class="page-heading">
+                <div>
+                    <h2>Interview Schedule</h2>
+                    <p>Live room and panel allocation</p>
+                </div>
+
+                <button type="button" class="primary-btn" id="regenerateBtn">
+    ↻ Regenerate
+</button>
+            </div>
+
+            <div class="filters">
+
+                <select id="companyFilter" onchange="renderSchedule()">
+                    <option value="all">All Companies</option>
+                </select>
+
+                <select id="roomFilter" onchange="renderSchedule()">
+                    <option value="all">All Rooms</option>
+                </select>
+
+                <select id="statusFilter" onchange="renderSchedule()">
+                    <option value="all">All Status</option>
+                    <option value="scheduled">Scheduled</option>
+                    <option value="unscheduled">Unscheduled</option>
+                </select>
+
+            </div>
+
+            <div class="schedule-table-wrapper">
+
+                <table>
+
+                    <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Student</th>
+                        <th>Company</th>
+                        <th>Room</th>
+                        <th>Panel</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+
+                    <tbody id="scheduleBody"></tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- COMPANIES -->
+        <section id="companies" class="section">
+
+            <div class="page-heading">
+                <div>
+                    <h2>Companies</h2>
+                    <p>Recruiter configuration and status</p>
+                </div>
+            </div>
+
+            <div id="companiesGrid" class="company-grid"></div>
+
+        </section>
+
+
+        <!-- STUDENTS -->
+        <section id="students" class="section">
+
+            <div class="page-heading">
+                <div>
+                    <h2>Students</h2>
+                    <p>Eligible students and interview assignments</p>
+                </div>
+
+                <input
+                    type="text"
+                    id="studentSearch"
+                    placeholder="Search student..."
+                    oninput="renderStudents()"
+                >
+            </div>
+
+            <div class="schedule-table-wrapper">
+
+                <table>
+
+                    <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Name</th>
+                        <th>Branch</th>
+                        <th>CGPA</th>
+                        <th>Shortlisted Companies</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+
+                    <tbody id="studentsBody"></tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- ROOMS -->
+        <section id="rooms" class="section">
+
+            <div class="page-heading">
+                <div>
+                    <h2>Interview Rooms</h2>
+                    <p>20 interview rooms across the campus</p>
+                </div>
+            </div>
+
+            <div id="roomsGrid" class="rooms-grid"></div>
+
+        </section>
+
+
+        <!-- REPLAN -->
+        <section id="replan" class="section">
+
+            <div class="page-heading">
+                <div>
+                    <h2>⚡ Emergency Replanning</h2>
+                    <p>Handle real-time placement disruptions</p>
+                </div>
+            </div>
+
+
+            <div class="replan-grid">
+
+                <div class="panel-card">
+
+                    <h3>Inject Disruption</h3>
+                    <p class="muted">
+                        Simulate an event occurring during placement week.
+                    </p>
+
+                    <label>Disruption Type</label>
+
+                    <select id="disruptionType" onchange="updateDisruptionForm()">
+
+                        <option value="late">
+                            Company Arriving Late
+                        </option>
+
+                        <option value="panel">
+                            Panel Dropped
+                        </option>
+
+                        <option value="student">
+                            Student Withdraws
+                        </option>
+
+                        <option value="room">
+                            Room Unavailable
+                        </option>
+
+                    </select>
+
+
+                    <div id="disruptionFields"></div>
+
+
+                    <button class="danger-btn" onclick="executeReplan()">
+                        ⚡ REPLAN NOW
+                    </button>
+
+                </div>
+
+
+                <div class="panel-card">
+
+                    <div class="card-header">
+                        <div>
+                            <h3>Change Summary</h3>
+                            <p>Minimal-change replan results</p>
+                        </div>
+                    </div>
+
+                    <div id="replanResult">
+
+                        <div class="empty-state">
+                            <div>⚡</div>
+                            <p>No disruption has been applied.</p>
+                            <small>
+                                Select a disruption and click Replan Now.
+                            </small>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- CHANGE LOG -->
+
+            <div class="panel-card">
+
+                <div class="card-header">
+                    <div>
+                        <h3>Change Log</h3>
+                        <p>History of replanning operations</p>
+                    </div>
+                </div>
+
+                <div id="changeLog"></div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<div id="toast"></div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
